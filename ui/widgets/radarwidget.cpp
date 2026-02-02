@@ -39,14 +39,25 @@ RadarWidget::RadarWidget(QWidget *parent)
     m_updateTimer->start(100); // 100ms更新一次，模拟雷达扫描
 }
 
-//设置当前无人机位置
+/*
+@brief 设置当前无人机位置
+@param pos 无人机位置
+@note 设置当前无人机位置
+*/
 void RadarWidget::setCurrentDronePosition(const QPoint &pos)
 {
     m_currentDronePos = pos;
     update();
 }
 
-//更新无人机信息,包括位置、队伍、id、血量
+/*
+@brief 更新无人机信息
+@param uid 无人机ID
+@param pos 无人机位置
+@param team 无人机队伍
+@param hp 无人机血量
+@note 更新无人机信息，包括位置、队伍、id、血量
+*/
 void RadarWidget::updateDroneInfo(const QString &uid, const QPoint &pos, const QString &team, int hp)
 {
     RadarDroneInfo info;
@@ -60,7 +71,14 @@ void RadarWidget::updateDroneInfo(const QString &uid, const QPoint &pos, const Q
     update();
 }
 
-//添加障碍物
+/*
+@brief 添加障碍物
+@param id 障碍物ID
+@param pos 障碍物位置
+@param radius 障碍物半径
+@param type 障碍物类型
+@note 添加障碍物，障碍物类型为山体、雷达、雷云
+*/
 void RadarWidget::addObstacle(const QString &id, const QPoint &pos, int radius, ObstacleType type)
 {
     ObstacleInfo info(id, type, pos.x(), pos.y(), radius);
@@ -68,7 +86,11 @@ void RadarWidget::addObstacle(const QString &id, const QPoint &pos, int radius, 
     update();
 }
 
-//清除过期障碍物
+/*
+@brief 清除过期障碍物
+@param timeoutMs 过期时间
+@note 清除过期障碍物，过期时间为timeoutMs毫秒
+*/
 void RadarWidget::clearStaleObstacles(int timeoutMs)
 {
     QDateTime currentTime = QDateTime::currentDateTime();
@@ -127,7 +149,10 @@ void RadarWidget::paintEvent(QPaintEvent *event)
     drawRadarSweep(painter);
 }
 
-//更新雷达
+/*
+@brief 更新雷达
+@note 更新雷达，每次增加6度
+*/
 void RadarWidget::updateRadar()
 {
     // 更新扫描角度
@@ -139,7 +164,11 @@ void RadarWidget::updateRadar()
     update();
 }
 
-//绘制雷达背景
+/*
+@brief 绘制雷达背景
+@param painter 画笔
+@note 绘制雷达背景
+*/
 void RadarWidget::drawRadarBackground(QPainter &painter)
 {
     // 计算雷达显示区域
@@ -172,7 +201,11 @@ void RadarWidget::drawRadarBackground(QPainter &painter)
                      center.x() + diagonalLength, center.y() - diagonalLength);
 }
 
-//绘制探测范围
+/*
+@brief 绘制探测范围
+@param painter 画笔
+@note 绘制探测范围，探测范围为圆形
+*/
 void RadarWidget::drawDetectionRange(QPainter &painter)
 {
     // 绘制探测范围边界
@@ -185,7 +218,11 @@ void RadarWidget::drawDetectionRange(QPainter &painter)
     painter.drawEllipse(center, maxRadius, maxRadius);
 }
 
-//绘制障碍物
+/*
+@brief 绘制障碍物
+@param painter 画笔
+@note 绘制障碍物，障碍物类型为山体、雷达、雷云
+*/
 void RadarWidget::drawObstacles(QPainter &painter)
 {
     QPoint center(width() / 2, height() / 2);
@@ -222,7 +259,11 @@ void RadarWidget::drawObstacles(QPainter &painter)
     }
 }
 
-//绘制无人机
+/*
+@brief 绘制无人机
+@param painter 画笔
+@note 绘制无人机，无人机类型为三角形
+*/
 void RadarWidget::drawDrones(QPainter &painter)
 {
     QPoint center(width() / 2, height() / 2);
@@ -264,7 +305,11 @@ void RadarWidget::drawDrones(QPainter &painter)
     }
 }
 
-//绘制雷达扫描线
+/*
+@brief 绘制雷达扫描线
+@param painter 画笔
+@note 绘制雷达扫描线，扫描线为绿色，扫描扇形为绿色，扫描扇形为渐变效果
+*/
 void RadarWidget::drawRadarSweep(QPainter &painter)
 {
     QPoint center(width() / 2, height() / 2);
@@ -289,7 +334,11 @@ void RadarWidget::drawRadarSweep(QPainter &painter)
                     (m_sweepAngle - spanAngle) * 16, spanAngle * 16);
 }
 
-//将世界坐标转换为雷达坐标
+/*
+@brief 将世界坐标转换为雷达坐标
+@param worldPos 世界坐标
+@note 将世界坐标转换为雷达坐标，世界坐标为无人机坐标，雷达坐标为无人机在雷达中的位置
+*/
 QPoint RadarWidget::worldToRadar(const QPoint &worldPos) const
 {
     QPoint center(width() / 2, height() / 2);
@@ -306,7 +355,11 @@ QPoint RadarWidget::worldToRadar(const QPoint &worldPos) const
     return radarPos;
 }
 
-//判断是否在探测范围内
+/*
+@brief 判断是否在探测范围内
+@param worldPos 世界坐标
+@note 判断是否在探测范围内，探测范围为圆形
+*/
 bool RadarWidget::isInDetectionRange(const QPoint &worldPos) const
 {
     QPoint relativePos = worldPos - m_currentDronePos;
@@ -314,7 +367,12 @@ bool RadarWidget::isInDetectionRange(const QPoint &worldPos) const
     return distance <= DETECTION_RADIUS;
 }
 
-//绘制山体障碍物
+/*
+@brief 绘制山体障碍物
+@param painter 画笔
+@param pos 障碍物位置
+@param radius 障碍物半径
+*/
 void RadarWidget::drawMountainObstacle(QPainter &painter, const QPoint &pos, int radius)
 {
     // 山体障碍物：绘制三角形图标
@@ -341,7 +399,13 @@ void RadarWidget::drawMountainObstacle(QPainter &painter, const QPoint &pos, int
     painter.drawText(pos.x() - 10, pos.y() + radius + 12, "山体");
 }
 
-//绘制雷达障碍物
+/*
+@brief 绘制雷达障碍物
+@param painter 画笔
+@param pos 障碍物位置
+@param radius 障碍物半径
+@note 绘制雷达障碍物
+*/
 void RadarWidget::drawRadarObstacle(QPainter &painter, const QPoint &pos, int radius)
 {
     // 雷达站障碍物：绘制雷达扫描图标
@@ -371,7 +435,13 @@ void RadarWidget::drawRadarObstacle(QPainter &painter, const QPoint &pos, int ra
     painter.drawText(pos.x() - 15, pos.y() + radius + 12, "雷达站");
 }
 
-//绘制雷云障碍物
+/*
+@brief 绘制雷云障碍物
+@param painter 画笔
+@param pos 障碍物位置
+@param radius 障碍物半径
+@note 绘制雷云障碍物
+*/
 void RadarWidget::drawCloudObstacle(QPainter &painter, const QPoint &pos, int radius)
 {
     // 雷云障碍物：绘制云朵和闪电图标，带闪烁效果

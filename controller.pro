@@ -10,23 +10,23 @@ CONFIG += c++11
 
 SOURCES += \
     main.cpp \
-    radarwidget.cpp \
-    compasswidget.cpp \
-    joystickwidget.cpp \
-    dronestatuswidget.cpp \
-    customdashboard.cpp \
-    customwindow.cpp \
-    minimapwidget.cpp
+    Core/customwindow.cpp \
+    ui/dashboard/customdashboard.cpp \
+    ui/widgets/compasswidget.cpp \
+    ui/widgets/dronestatuswidget.cpp \
+    ui/widgets/joystickwidget.cpp \
+    ui/widgets/minimapwidget.cpp \
+    ui/widgets/radarwidget.cpp \
 
 HEADERS += \
-    radarwidget.h \
-    compasswidget.h \
-    joystickwidget.h \
-    dronestatuswidget.h \
-    customdashboard.h \
-    customwindow.h \
-    minimapwidget.h \
-    obstacle_types.h
+    Core/customwindow.h \
+    Core/obstacle_types.h \
+    ui/dashboard/customdashboard.h \
+    ui/widgets/compasswidget.h \
+    ui/widgets/dronestatuswidget.h \
+    ui/widgets/joystickwidget.h \
+    ui/widgets/minimapwidget.h \
+    ui/widgets/radarwidget.h \
 
 # FORMS += \
 #     mainwindow.ui
@@ -44,3 +44,9 @@ sylixos: target.path = /apps/$${TARGET}
 else: qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
+
+SUBDIRS += \
+    controller.pro
+
+DISTFILES += \
+    docs/操作说明文档.md

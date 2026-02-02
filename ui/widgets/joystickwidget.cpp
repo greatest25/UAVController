@@ -26,7 +26,11 @@ void JoystickWidget::resizeEvent(QResizeEvent *event)
     m_radius = qMin(width(), height()) / 2 - 5; // 半径
 }
 
-//绘制事件
+/*
+@brief 绘制事件
+@param event 事件
+@note 绘制摇杆
+*/
 void JoystickWidget::paintEvent(QPaintEvent *event)
 {
     QPainter painter(this);
@@ -91,7 +95,11 @@ void JoystickWidget::paintEvent(QPaintEvent *event)
     painter.drawEllipse(m_center.x() - 2, m_center.y() - 2, 4, 4);
 }
 
-//鼠标按下事件
+/*
+@brief 鼠标按下事件
+@param event 事件
+@note 鼠标按下事件
+*/
 void JoystickWidget::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton) {
@@ -105,7 +113,11 @@ void JoystickWidget::mousePressEvent(QMouseEvent *event)
     }
 }
 
-//鼠标移动事件
+/*
+@brief 鼠标移动事件
+@param event 事件
+@note 鼠标移动
+*/
 void JoystickWidget::mouseMoveEvent(QMouseEvent *event)
 {
     if (m_dragging) {
@@ -113,7 +125,11 @@ void JoystickWidget::mouseMoveEvent(QMouseEvent *event)
     }
 }
 
-//鼠标释放事件
+/*
+@brief 鼠标释放事件
+@param event 事件
+@note 鼠标释放
+*/
 void JoystickWidget::mouseReleaseEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton && m_dragging) {
@@ -122,7 +138,11 @@ void JoystickWidget::mouseReleaseEvent(QMouseEvent *event)
     }
 }
 
-//更新摇杆位置
+/*
+@brief 更新摇杆位置
+@param pos 位置
+@note 更新摇杆位置
+*/
 void JoystickWidget::updateJoystickPosition(const QPoint &pos)
 {
     // 计算相对于中心的位置

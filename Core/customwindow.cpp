@@ -51,7 +51,10 @@ CustomWindow::~CustomWindow()
     }
 }
 
-//初始化UI
+/*
+@brief 初始化UI
+@note 初始化UI
+*/
 void CustomWindow::initializeUI()
 {
     setWindowTitle("UAV Custom Console");
@@ -75,14 +78,17 @@ void CustomWindow::initializeUI()
     );
 }
 
-//初始化连接
+/*
+@brief 初始化连接
+@note 初始化连接
+*/
 void CustomWindow::initializeConnections()
 {
     // 创建定时器
     m_controlTimer = new QTimer(this);
     m_updateTimer = new QTimer(this);
 
-    // 连接定时器信号 - 沿用传统模式的逻辑
+    // 连接定时器信号 
     connect(m_controlTimer, &QTimer::timeout, this, &CustomWindow::sendControlCommand);//连接控制定时器信号
     connect(m_updateTimer, &QTimer::timeout, this, &CustomWindow::updateUIDisplay);//连接更新定时器信号
 
@@ -93,12 +99,15 @@ void CustomWindow::initializeConnections()
                 qDebug() << "选中无人机:" << droneId;
             });
 
-    // 启动定时器 - 使用与传统模式相同的频率
-    m_controlTimer->start(50);   // 20Hz = 50ms，与传统模式一致
+    // 启动定时器 
+    m_controlTimer->start(50);   // 20Hz = 50ms
     m_updateTimer->start(50);    // 50ms更新一次UI
 }
 
-//初始化通信
+/*
+@brief 初始化通信
+@note 初始化通信
+*/
 void CustomWindow::initializeCommunication()
 {
     if (m_client.isInvalid()) {
@@ -118,7 +127,12 @@ void CustomWindow::initializeCommunication()
     m_client.autoConnect(1000, 500);//自动连接服务器，1000ms后连接，500ms后重连
 }
 
-//VSOA连接成功，订阅频道
+/*
+@brief VSOA连接成功，订阅频道
+@param ok 是否成功
+@param info 信息
+@note VSOA连接成功，订阅频道
+*/
 void CustomWindow::onConnected(bool ok, QString info)
 {
     if (ok) {
@@ -135,13 +149,23 @@ void CustomWindow::onConnected(bool ok, QString info)
     }
 }
 
-//VSOA连接断开，打印日志
+/*
+@brief VSOA连接断开，打印日志
+@note VSOA连接断开，打印日志
+*/
 void CustomWindow::onDisconnected()
 {
     qDebug() << "🔌 VSOA连接断开";
 }
 
 //VSOA数据信号，处理接收到的数据
+/*
+@brief VSOA数据信号
+@param client VSOA客户端
+@param url 数据URL
+@param payload 数据负载
+@note 处理接收到的数据
+*/
 void CustomWindow::onDatagram(QVsoaClient *client, QString url, QVsoaPayload payload)
 {
     Q_UNUSED(client)
@@ -169,7 +193,11 @@ void CustomWindow::onDatagram(QVsoaClient *client, QString url, QVsoaPayload pay
     }
 }
 
-//处理游戏数据，解析json数据
+/*
+@brief 处理游戏数据，解析json数据
+@param jsonData json数据
+@note 处理游戏数据，解析json数据
+*/
 void CustomWindow::processGameData(const QString &jsonData)
 {
     QJsonDocument doc = QJsonDocument::fromJson(jsonData.toUtf8());
@@ -324,7 +352,10 @@ void CustomWindow::updateUIDisplay()
     updateRadarData();
 }
 
-//更新无人机数据
+/*
+@brief 更新无人机数据
+@note 更新无人机数据
+*/
 void CustomWindow::updateDroneData()
 {
     // 获取当前选择的蓝方无人机位置（用于探测范围计算）
@@ -395,7 +426,10 @@ void CustomWindow::updateRadarData()
     // 比如障碍物检测、敌方无人机探测等
 }
 
-//发送控制命令
+/*
+@brief 发送控制命令
+@note 通过摇杆控制无人机移动，摇杆的x轴控制无人机x方向速度，y轴控制无人机y方向速度
+*/
 void CustomWindow::sendControlCommand()
 {
     // 如果游戏已结束或未开始，不发送控制命令
@@ -464,7 +498,10 @@ void CustomWindow::sendControlCommand()
     // }
 }
 
-//获取当前无人机ID，优先使用选中的无人机ID，否则使用默认的
+/*
+@brief 获取当前无人机ID
+@note 获取当前无人机ID，优先使用选中的无人机ID，否则使用默认的
+*/
 QString CustomWindow::getCurrentDroneUid() const
 {
     // 优先使用选中的无人机ID，否则使用默认的
@@ -481,7 +518,11 @@ void CustomWindow::keyPressEvent(QKeyEvent *event)
     QMainWindow::keyPressEvent(event);
 }
 
-//键盘控制，主要用于无人机选择，移动控制由摇杆负责
+/*
+@brief 键盘控制
+@param event 事件
+@note 键盘控制，主要用于无人机选择，移动控制由摇杆负责
+*/
 void CustomWindow::handleKeyboardControl(QKeyEvent *event)
 {
     // 键盘控制主要用于无人机选择，移动控制由摇杆负责
@@ -515,7 +556,11 @@ void CustomWindow::closeEvent(QCloseEvent *event)
     event->accept();
 }
 
-// 工具函数实现
+/*
+@brief 计算无人机方向
+@param uid 无人机ID
+@note 计算无人机方向
+*/
 double CustomWindow::calculateDroneDirection(const QString &uid) const
 {
     if (m_dronesInfo.contains(uid)) {
@@ -524,7 +569,11 @@ double CustomWindow::calculateDroneDirection(const QString &uid) const
     return 0.0;
 }
 
-//计算无人机速度
+/*
+@brief 计算无人机速度
+@param uid 无人机ID
+@note 计算无人机速度
+*/
 double CustomWindow::calculateDroneSpeed(const QString &uid) const
 {
     if (m_dronesInfo.contains(uid)) {
@@ -533,7 +582,11 @@ double CustomWindow::calculateDroneSpeed(const QString &uid) const
     return 0.0;
 }
 
-//计算无人机距离
+/*
+@brief 计算无人机距离
+@param uid 无人机ID
+@note 计算无人机距离
+*/
 double CustomWindow::calculateDroneDistance(const QString &uid) const
 {
     if (m_dronesInfo.contains(uid)) {
@@ -543,7 +596,13 @@ double CustomWindow::calculateDroneDistance(const QString &uid) const
     return 0.0;
 }
 
-//计算无人机到最近目标的距离
+/*
+@brief 计算无人机到最近目标的距离
+@param x 无人机x坐标
+@param y 无人机y坐标
+@param uid 无人机ID
+@note 计算无人机到最近目标的距离
+*/
 double CustomWindow::calculateDistanceToNearestTarget(double x, double y, const QString &uid) const
 {
     double minDistance = 1000.0; // 默认距离
@@ -572,7 +631,10 @@ double CustomWindow::calculateDistanceToNearestTarget(double x, double y, const 
     return minDistance;
 }
 
-//重置所有数据
+/*
+@brief 重置所有数据
+@note 重置所有数据
+*/
 void CustomWindow::resetAllData()
 {
     qDebug() << "CUSTOM WINDOW RESET ALL DATA - GAME FINISHED";

@@ -1,3 +1,8 @@
+/*
+@file customdashboard.cpp
+@brief 实现自定义仪表盘组件的绘制和动画效果
+@note  自定义仪表盘组件，用于显示当前无人机的飞行信息
+*/
 #include "customdashboard.h"
 #include <QPaintEvent>
 #include <QResizeEvent>
@@ -5,12 +10,9 @@
 #include <QDebug>
 
 /*
-    飞行控制面板
-    显示当前飞机的飞行信息
-    包括坐标、速度、方向、高度、血量
-    下拉框选择当前飞机
-    血条显示当前飞机的血量
-    方向指针显示当前飞机的方向
+@brief 飞行控制面板
+@note  显示当前飞机的飞行信息，包括坐标、速度、方向、高度、血量
+@note  下拉框选择当前飞机，血条显示当前飞机的血量，方向指针显示当前飞机的方向
 */
 FlightControlWidget::FlightControlWidget(QWidget *parent)
     : QWidget(parent)
@@ -35,7 +37,10 @@ FlightControlWidget::FlightControlWidget(QWidget *parent)
     setupDroneComboBox();//设置下拉框
 }
 
-//选择可操作无人机，更新下拉框选择
+/*
+@brief 选择可操作无人机，更新下拉框选择
+@param droneId 无人机id
+*/
 void FlightControlWidget::setSelectedDrone(const QString &droneId)
 {
     m_selectedDrone = droneId;//更新当前选择无人机
@@ -51,7 +56,16 @@ void FlightControlWidget::setSelectedDrone(const QString &droneId)
     update();
 }
 
-//更新无人机状态，包括坐标、速度、方向、高度、血量
+/*
+@brief 更新无人机状态
+@param droneId 无人机id
+@param pos 坐标
+@param speed 速度
+@param heading 方向
+@param altitude 高度
+@param hp 血量
+@note 无人机状态包括坐标、速度、方向、高度、血量
+*/
 void FlightControlWidget::updateDroneStatus(const QString &droneId, const QPoint &pos,
                                            double speed, double heading, double altitude, int hp)
 {
@@ -67,18 +81,24 @@ void FlightControlWidget::updateDroneStatus(const QString &droneId, const QPoint
     }
 }
 
-//重置界面大小
+/*
+@brief 重置界面大小
+@param event 事件
+*/
 void FlightControlWidget::resizeEvent(QResizeEvent *event)
 {
     QWidget::resizeEvent(event);//重置界面大小
 
-    // 调整下拉列表位置和大小 - 更紧凑
+    // 调整下拉列表位置和大小 - 紧凑
     if (m_droneComboBox) {
         m_droneComboBox->setGeometry(width() - 70, 8, 55, 16);
     }
 }
 
-//绘制界面
+/*
+@brief 绘制界面
+@param event 事件
+*/
 void FlightControlWidget::paintEvent(QPaintEvent *event)
 {
     QPainter painter(this);
@@ -90,7 +110,10 @@ void FlightControlWidget::paintEvent(QPaintEvent *event)
     drawHealthIndicator(painter);//绘制血量
 }
 
-//绘制背景
+/*
+@brief 绘制背景
+@param painter 画笔
+*/
 void FlightControlWidget::drawBackground(QPainter &painter)
 {
     painter.fillRect(rect(), m_backgroundColor);
@@ -99,7 +122,10 @@ void FlightControlWidget::drawBackground(QPainter &painter)
     painter.drawRoundedRect(rect().adjusted(1, 1, -1, -1), 8, 8);//绘制圆角矩形
 }
 
-//绘制下拉框
+/*
+@brief 绘制下拉框
+@param painter 画笔
+*/
 void FlightControlWidget::drawDroneSelector(QPainter &painter)
 {
     painter.setFont(m_titleFont);
@@ -109,18 +135,8 @@ void FlightControlWidget::drawDroneSelector(QPainter &painter)
     painter.drawText(titleRect, Qt::AlignLeft | Qt::AlignVCenter, "当前飞机:");//绘制标题
 }
 
-//设置下拉框
-void FlightControlWidget::setupDroneComboBox()
-{
-    m_droneComboBox = new QComboBox(this);
-
-    // 添加无人机选项
-    QStringList drones = {"B1", "B2", "B3", "R1", "R2", "R3"};
-    m_droneComboBox->addItems(drones);
-    m_droneComboBox->setCurrentText("B1");//设置默认选择无人机
-
-    // 设置样式 - 紧凑型
-    /*
+/*
+@brief 设置下拉框
     下拉框样式
     背景颜色：#34495e
     文字颜色：#ecf0f1
@@ -134,11 +150,16 @@ void FlightControlWidget::setupDroneComboBox()
     宽度：12px
     下拉箭头样式
     图片：none
-    左边框：3px 透明
-    右边框：3px 透明
-    上边框：3px #f1c40f
-    右边距：2px
-    */
+*/
+void FlightControlWidget::setupDroneComboBox()
+{
+    m_droneComboBox = new QComboBox(this);
+
+    // 添加无人机选项
+    QStringList drones = {"B1", "B2", "B3", "R1", "R2", "R3"};
+    m_droneComboBox->addItems(drones);
+    m_droneComboBox->setCurrentText("B1");//设置默认选择无人机
+
     m_droneComboBox->setStyleSheet(
         "QComboBox {"
         "    background-color: #34495e;"
@@ -177,7 +198,10 @@ void FlightControlWidget::setupDroneComboBox()
     m_droneComboBox->setGeometry(width() - 70, 15, 55, 16);
 }
 
-//下拉框选择无人机
+/*
+@brief 下拉框选择无人机
+@param droneId 无人机id
+*/
 void FlightControlWidget::onDroneSelectionChanged(const QString &droneId)
 {
     if (droneId != m_selectedDrone) {
@@ -187,7 +211,10 @@ void FlightControlWidget::onDroneSelectionChanged(const QString &droneId)
     }
 }
 
-//绘制飞行信息
+/*
+@brief 绘制飞行信息
+@param painter 画笔
+*/
 void FlightControlWidget::drawFlightInfo(QPainter &painter)
 {
     // 使用紧凑的字体
@@ -202,7 +229,7 @@ void FlightControlWidget::drawFlightInfo(QPainter &painter)
     // 绘制飞行数据
     QStringList infoLines = {
         QString("坐标: (%1, %2)").arg(m_position.x()).arg(m_position.y()),
-        QString("速度: %1 m/s").arg(m_speed, 0, 'f', 1),  // 简化标签
+        QString("速度: %1 像素/s").arg(m_speed, 0, 'f', 1),  
         QString("方向: %1°").arg(m_heading, 0, 'f', 0)
     };
 
@@ -216,7 +243,10 @@ void FlightControlWidget::drawFlightInfo(QPainter &painter)
     painter.drawText(15, y, QString("朝向: %1").arg(directionText));
 }
 
-// 添加方向文字转换函数
+/*
+@brief 添加方向文字转换函数
+@param angle 角度
+*/
 QString FlightControlWidget::getDirectionText(double angle) const
 {
     if (angle >= 337.5 || angle < 22.5) return "北";
@@ -229,7 +259,10 @@ QString FlightControlWidget::getDirectionText(double angle) const
     else return "西北";
 }
 
-//绘制血量
+/*
+@brief 绘制血量
+@param painter 画笔
+*/
 void FlightControlWidget::drawHealthIndicator(QPainter &painter)
 {
     // 将血条放在下拉条下方，与下拉框x坐标对齐，增加间距
@@ -261,7 +294,10 @@ void FlightControlWidget::drawHealthIndicator(QPainter &painter)
     painter.drawText(healthRect, Qt::AlignCenter, QString("%1").arg(m_hp));  // 简化显示
 }
 
-// CustomDashboard 实现
+/*
+@brief CustomDashboard 实现
+@param parent 父窗口
+*/
 CustomDashboard::CustomDashboard(QWidget *parent)
     : QWidget(parent)
 {
@@ -313,7 +349,14 @@ CustomDashboard::CustomDashboard(QWidget *parent)
     setupLayout();//设置布局
 }
 
-//更新无人机状态
+/*
+@brief 更新无人机状态
+@param droneId 无人机id
+@param hp 血量
+@param pos 坐标
+@param online 是否在线
+@note 更新无人机状态
+*/
 void CustomDashboard::updateDroneInfo(const QString &droneId, int hp, const QPoint &pos, bool online)
 {
     //如果无人机id以B开头，则更新蓝方无人机状态
@@ -328,13 +371,29 @@ void CustomDashboard::updateDroneInfo(const QString &droneId, int hp, const QPoi
     }
 }
 
-//更新雷达信息
+/*
+@brief 更新雷达信息
+@param uid 无人机id
+@param pos 坐标
+@param team 队伍
+@param hp 血量
+@note 更新雷达信息
+*/
 void CustomDashboard::updateRadarInfo(const QString &uid, const QPoint &pos, const QString &team, int hp)
 {
     m_radarWidget->updateDroneInfo(uid, pos, team, hp);
 }
 
-//更新飞行信息
+/*
+@brief 更新飞行信息
+@param droneId 无人机id
+@param pos 坐标
+@param speed 速度
+@param heading 方向
+@param altitude 高度
+@param hp 血量
+@note 更新飞行信息
+*/
 void CustomDashboard::updateFlightInfo(const QString &droneId, const QPoint &pos, double speed,
                                       double heading, double altitude, int hp)
 {
@@ -350,7 +409,11 @@ void CustomDashboard::updateFlightInfo(const QString &droneId, const QPoint &pos
     m_minimapWidget->updateDroneInfo(droneId, pos, team, hp, true, heading);
 }
 
-//设置当前选择无人机
+/*
+@brief 设置当前选择无人机
+@param droneId 无人机id
+@note 设置当前选择无人机
+*/
 void CustomDashboard::setSelectedDrone(const QString &droneId)
 {
     m_flightControlWidget->setSelectedDrone(droneId);//设置飞行控制面板当前选择无人机
@@ -360,61 +423,109 @@ void CustomDashboard::setSelectedDrone(const QString &droneId)
     emit droneSelectionChanged(droneId);
 }
 
-//设置指南针方向
+/*
+@brief 设置指南针方向
+@param heading 方向
+@note 设置指南针方向
+*/
 void CustomDashboard::setCompassHeading(double heading)
 {
     m_compassWidget->setDirection(heading);//设置指南针方向
 }
 
-// 全局缩略地图相关方法实现
+/*
+@brief 更新全局缩略地图无人机信息
+@param droneId 无人机id
+@param pos 坐标
+@param team 队伍
+@param hp 血量
+@param online 是否在线
+@param heading 方向
+@note 更新全局缩略地图无人机信息
+*/
 void CustomDashboard::updateMinimapDroneInfo(const QString &droneId, const QPoint &pos, const QString &team, int hp, bool online, double heading)
 {
     m_minimapWidget->updateDroneInfo(droneId, pos, team, hp, online, heading);
 }
 
-//设置全局缩略地图边界
+/*
+@brief 设置全局缩略地图边界
+@param bounds 边界
+@note 设置全局缩略地图边界
+*/
 void CustomDashboard::setMinimapMapBounds(const QRect &bounds)
 {
     m_minimapWidget->setMapBounds(bounds);
 }
 
-//设置全局缩略地图缩放级别
+/*
+@brief 设置全局缩略地图缩放级别
+@param zoom 缩放级别
+@note 设置全局缩略地图缩放级别
+*/
 void CustomDashboard::setMinimapZoomLevel(double zoom)
 {
     m_minimapWidget->setZoomLevel(zoom);
 }
 
-// 全局缩略地图障碍物相关方法实现
+/*
+@brief 添加全局缩略地图障碍物
+@param id 障碍物id
+@param pos 坐标
+@param radius 半径
+@param type 障碍物类型
+@note 添加全局缩略地图障碍物
+*/
 void CustomDashboard::addMinimapObstacle(const QString &id, const QPoint &pos, int radius, ObstacleType type)
 {
     m_minimapWidget->addObstacle(id, pos.x(), pos.y(), radius, type);
 }
 
-//清除全局缩略地图障碍物
+/*
+@brief 清除全局缩略地图障碍物
+@note 清除全局缩略地图障碍物
+*/
 void CustomDashboard::clearMinimapObstacles()
 {
     m_minimapWidget->clearObstacles();
 }
 
-//清除全局缩略地图动态障碍物
+/*
+@brief 清除全局缩略地图动态障碍物
+@note 清除全局缩略地图动态障碍物
+*/
 void CustomDashboard::clearMinimapDynamicObstacles()
 {
     m_minimapWidget->clearDynamicObstacles();
 }
 
-//清除全局缩略地图静态障碍物
+/*
+@brief 清除全局缩略地图静态障碍物
+@note 清除全局缩略地图静态障碍物
+*/
 void CustomDashboard::clearMinimapStaticObstacles()
 {
     m_minimapWidget->clearStaticObstacles();
 }
 
-//清除全局缩略地图过期障碍物
+/*
+@brief 清除全局缩略地图过期障碍物
+@param timeoutMs 过期时间
+@note 清除全局缩略地图过期障碍物
+*/
 void CustomDashboard::clearMinimapStaleObstacles(int timeoutMs)
 {
     m_minimapWidget->clearStaleObstacles(timeoutMs);
 }
 
-//添加雷达障碍物
+/*
+@brief 添加雷达障碍物
+@param id 障碍物id
+@param pos 坐标
+@param radius 半径
+@param type 障碍物类型
+@note 添加雷达障碍物
+*/
 void CustomDashboard::addObstacle(const QString &id, const QPoint &pos, int radius,
                                  ObstacleType type)
 {
@@ -437,7 +548,10 @@ void CustomDashboard::addObstacle(const QString &id, const QPoint &pos, int radi
     //          << "type" << typeStr << staticStr;
 }
 
-//清除雷达障碍物
+/*
+@brief 清除雷达障碍物
+@note 清除雷达障碍物
+*/
 void CustomDashboard::clearObstacles()
 {
     // 只清除雷达中的障碍物，不影响缩略图
@@ -445,13 +559,21 @@ void CustomDashboard::clearObstacles()
     // 注意：缩略图中的静态障碍物会永久保留，只有动态障碍物会被定期清除
 }
 
-//设置当前无人机位置
+/*
+@brief 设置当前无人机位置
+@param pos 坐标
+@note 设置当前无人机位置
+*/
 void CustomDashboard::setCurrentDronePosition(const QPoint &pos)
 {
     m_radarWidget->setCurrentDronePosition(pos);
 }
 
-//绘制手柄形状
+/*
+@brief 绘制手柄形状
+@param painter 画笔
+@note 绘制手柄形状
+*/
 void CustomDashboard::drawHandleShape(QPainter &painter)
 {
     int handleWidth = width() * 0.85;//手柄宽度
@@ -471,7 +593,11 @@ void CustomDashboard::drawHandleShape(QPainter &painter)
     painter.drawLine(handleX + 30, handleY + handleHeight - 20, handleX + handleWidth - 30, handleY + handleHeight - 20);//绘制底部装饰线
 }
 
-//绘制手柄握把
+/*
+@brief 绘制手柄握把
+@param painter 画笔
+@note 绘制手柄握把
+*/
 void CustomDashboard::drawHandleGrip(QPainter &painter)
 {
     int gripWidth = width() * 0.5;
@@ -492,7 +618,11 @@ void CustomDashboard::drawHandleGrip(QPainter &painter)
     }
 }
 
-//绘制界面
+/*
+@brief 绘制界面
+@param event 事件
+@note 绘制界面
+*/
 void CustomDashboard::paintEvent(QPaintEvent *event)
 {
     QPainter painter(this);
@@ -505,14 +635,21 @@ void CustomDashboard::paintEvent(QPaintEvent *event)
     drawMinimapLegend(painter); // 绘制缩略图图例
 }
 
-//重置界面大小
+/*
+@brief 重置界面大小
+@param event 事件
+@note 重置界面大小
+*/
 void CustomDashboard::resizeEvent(QResizeEvent *event)
 {
     QWidget::resizeEvent(event);
     setupLayout();
 }
 
-//设置布局
+/*
+@brief 设置布局
+@note 设置布局
+*/
 void CustomDashboard::setupLayout()
 {
     // 计算手柄内部可用区域
@@ -576,13 +713,21 @@ void CustomDashboard::setupLayout()
     m_minimapWidget->setGeometry(m_minimapRect);                //设置全局缩略地图位置和大小
 }
 
-//绘制背景
+/*
+@brief 绘制背景
+@param painter 画笔
+@note 绘制背景
+*/
 void CustomDashboard::drawBackground(QPainter &painter)
 {
     painter.fillRect(rect(), m_backgroundColor);//绘制背景
 }
 
-//绘制标题，原本有标题，现在没有                                                                                    
+/*
+@brief 绘制标题
+@param painter 画笔
+@note 注释掉标题绘制，让界面更简洁
+*/                                                                                   
 void CustomDashboard::drawSectionTitles(QPainter &painter)
 {
     // 注释掉标题绘制，让界面更简洁
@@ -606,7 +751,11 @@ void CustomDashboard::drawSectionTitles(QPainter &painter)
     */
 }
 
-// 绘制缩略图图例 - 放在蓝方和红方信息栏之间的位置
+/*
+@brief 绘制缩略图图例
+@param painter 画笔
+@note 绘制缩略图图例
+*/
 void CustomDashboard::drawMinimapLegend(QPainter &painter)
 {
     // 设置字体
@@ -730,7 +879,10 @@ void CustomDashboard::drawMinimapLegend(QPainter &painter)
                     Qt::AlignLeft | Qt::AlignVCenter, "雷云");
 }
 
-//重置所有数据
+/*
+@brief 重置所有数据
+@note 重置所有数据
+*/
 void CustomDashboard::resetAllData()
 {
     // 重置CustomDashboard所有数据

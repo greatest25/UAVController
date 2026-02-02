@@ -1,5 +1,16 @@
+/*
+@file compasswidget.cpp
+@brief 实现指南针组件的绘制和动画效果
+@note  指南针组件，用于显示当前无人机的方向
+@warning 由于布局需要，速度环暂未使用
+*/
 #include "compasswidget.h"
 
+/*
+@brief 构造函数
+@param parent 父窗口
+@note 初始化窗口大小和颜色
+*/
 CompassWidget::CompassWidget(QWidget *parent)
     : QWidget(parent)
     , m_currentDirection(0.0)
@@ -27,7 +38,11 @@ CompassWidget::CompassWidget(QWidget *parent)
     m_animationTimer->start(50); // 50ms更新一次，平滑动画
 }
 
-//设定方向
+/*
+@brief 设定方向
+@param angle 方向角度
+@note  角度范围为0-360度
+*/
 void CompassWidget::setDirection(double angle)
 {
     // 规范化角度到0-360度
@@ -37,14 +52,21 @@ void CompassWidget::setDirection(double angle)
     m_targetDirection = angle;
 }
 
-//设定速度
+/*
+@brief 设定速度
+@param speed 速度
+@note  速度范围为0-100
+*/
 void CompassWidget::setSpeed(double speed)
 {
     m_currentSpeed = qMax(0.0, speed); // 确保速度非负
     update();
 }
 
-//绘制指南针
+/*
+@brief 绘制指南针
+@param event 事件
+*/
 void CompassWidget::paintEvent(QPaintEvent *event)
 {
     QPainter painter(this);
@@ -66,7 +88,10 @@ void CompassWidget::paintEvent(QPaintEvent *event)
     // drawDirectionText(painter);
 }
 
-//更新动画
+/*
+@brief 更新动画
+@note  平滑过渡到目标方向
+*/
 void CompassWidget::updateAnimation()
 {
     // 平滑过渡到目标方向
@@ -91,7 +116,10 @@ void CompassWidget::updateAnimation()
     }
 }
 
-//绘制指南针背景
+/*
+@brief 绘制指南针背景
+@param painter 画笔
+*/
 void CompassWidget::drawCompassBackground(QPainter &painter)
 {
     QPoint center(width() / 2, height() / 2);//中心点
@@ -138,7 +166,10 @@ void CompassWidget::drawCompassBackground(QPainter &painter)
     }
 }
 
-//绘制罗盘刻度
+/*
+@brief 绘制罗盘刻度
+@param painter 
+*/
 void CompassWidget::drawCompassRose(QPainter &painter)
 {
     QPoint center(width() / 2, height() / 2);
@@ -205,7 +236,10 @@ void CompassWidget::drawCompassRose(QPainter &painter)
     }
 }
 
-//绘制方向指针
+/*
+@brief 绘制方向指针
+@param painter 画笔
+*/
 void CompassWidget::drawDirectionIndicator(QPainter &painter)
 {
     QPoint center(width() / 2, height() / 2);
@@ -230,7 +264,11 @@ void CompassWidget::drawDirectionIndicator(QPainter &painter)
     painter.drawEllipse(center, 6, 6);
 }
 
-//绘制速度指示器
+/*
+@brief 绘制速度指示器
+@param painter 画笔
+@note 当前版本暂未使用
+*/
 void CompassWidget::drawSpeedIndicator(QPainter &painter)
 {
     QPoint center(width() / 2, height() / 2);
@@ -255,7 +293,10 @@ void CompassWidget::drawSpeedIndicator(QPainter &painter)
                     90 * 16, -spanAngle); // 从顶部开始，逆时针
 }
 
-//绘制方向文字
+/*
+@brief 绘制方向文字
+@param painter 画笔
+*/
 void CompassWidget::drawDirectionText(QPainter &painter)
 {
     QPoint center(width() / 2, height() / 2);
@@ -275,7 +316,11 @@ void CompassWidget::drawDirectionText(QPainter &painter)
     painter.drawText(dirTextRect, Qt::AlignCenter, directionText);
 }
 
-//获取方向文字，根据角度返回方向文字
+/*
+@brief 获取方向文字
+@param angle 角度
+@note 根据角度返回方向文字，暂未使用
+*/
 QString CompassWidget::getDirectionText(double angle) const
 {
     if (angle >= 337.5 || angle < 22.5) return "N";
@@ -288,7 +333,11 @@ QString CompassWidget::getDirectionText(double angle) const
     else return "NW";
 }
 
-//获取速度颜色，根据速度返回颜色
+/*
+@brief 获取速度颜色
+@param speed 速度
+@note 根据速度返回颜色，暂未使用
+*/
 QColor CompassWidget::getSpeedColor(double speed) const
 {
     if (speed < 10.0) {

@@ -45,7 +45,14 @@ DroneStatusWidget::DroneStatusWidget(QWidget *parent)
     calculateLayout();
 }
 
-//更新无人机信息，hp:血量，pos:位置，online:是否在线
+/*
+@brief 更新无人机信息
+@param droneId 无人机ID
+@param hp 血量
+@param pos 位置
+@param online 是否在线
+@note 更新无人机信息
+*/
 void DroneStatusWidget::updateDroneInfo(const QString &droneId, int hp, const QPoint &pos, bool online)
 {
     if (m_drones.contains(droneId)) {
@@ -56,7 +63,11 @@ void DroneStatusWidget::updateDroneInfo(const QString &droneId, int hp, const QP
     }
 }
 
-//设置队伍，team:队伍
+/*
+@brief 设置队伍
+@param team 队伍
+@note 设置队伍
+*/
 void DroneStatusWidget::setTeam(const QString &team)
 {
     m_team = team;
@@ -70,7 +81,11 @@ void DroneStatusWidget::setTeam(const QString &team)
     }
 }
 
-//设置无人机列表，droneIds:无人机ID列表
+/*
+@brief 设置无人机列表
+@param droneIds 无人机ID列表
+@note 设置无人机列表
+*/
 void DroneStatusWidget::setDroneList(const QStringList &droneIds)
 {
     m_droneOrder = droneIds;
@@ -87,7 +102,12 @@ void DroneStatusWidget::setDroneList(const QStringList &droneIds)
     update();//更新
 }
 
-//设置队伍颜色，primaryColor:主颜色，secondaryColor:次颜色
+/*
+@brief 设置队伍颜色
+@param primaryColor 主颜色
+@param secondaryColor 次颜色
+@note 设置队伍颜色
+*/
 void DroneStatusWidget::setTeamColors(const QColor &primaryColor, const QColor &secondaryColor)
 {
     m_primaryColor = primaryColor;
@@ -102,7 +122,11 @@ void DroneStatusWidget::setTeamColors(const QColor &primaryColor, const QColor &
     update();
 }
 
-//绘制事件
+/*
+@brief 绘制事件
+@param event 事件
+@note 绘制无人机状态
+*/
 void DroneStatusWidget::paintEvent(QPaintEvent *event)
 {
     QPainter painter(this);
@@ -140,7 +164,13 @@ void DroneStatusWidget::drawBackground(QPainter &painter)
     painter.drawRoundedRect(rect().adjusted(1, 1, -1, -1), 8, 8);
 }
 
-//绘制无人机状态
+/*
+@brief 绘制无人机状态
+@param painter 画笔
+@param drone 无人机信息
+@param rect 矩形
+@note 绘制无人机状态
+*/
 void DroneStatusWidget::drawDroneStatus(QPainter &painter, const DroneStatusInfo &drone, const QRect &rect)
 {
     // 绘制无人机ID
@@ -156,7 +186,13 @@ void DroneStatusWidget::drawDroneStatus(QPainter &painter, const DroneStatusInfo
     drawPosition(painter, drone, rect);
 }
 
-//绘制无人机ID
+/*
+@brief 绘制无人机ID
+@param painter 画笔
+@param id 无人机ID
+@param rect 矩形
+@note 绘制无人机ID
+*/
 void DroneStatusWidget::drawDroneId(QPainter &painter, const QString &id, const QRect &rect)
 {
     painter.setFont(m_idFont);
@@ -167,7 +203,13 @@ void DroneStatusWidget::drawDroneId(QPainter &painter, const QString &id, const 
     painter.drawText(idRect, Qt::AlignLeft | Qt::AlignVCenter, id + ":");
 }
 
-//绘制血条
+/*
+@brief 绘制血条
+@param painter 画笔
+@param hp 血量
+@param rect 矩形
+@note 绘制血条
+*/
 void DroneStatusWidget::drawHealthBar(QPainter &painter, int hp, const QRect &rect)
 {
     // 血条位置：2x2表格右上角位置，增加血条长度
@@ -218,7 +260,13 @@ void DroneStatusWidget::drawHealthBar(QPainter &painter, int hp, const QRect &re
     }
 }
 
-//绘制状态指示灯
+/*
+@brief 绘制状态指示灯
+@param painter 画笔
+@param isOnline 是否在线
+@param rect 矩形
+@note 绘制状态指示灯
+*/
 void DroneStatusWidget::drawStatusLed(QPainter &painter, bool isOnline, const QRect &rect)
 {
     // 状态指示灯位置：2x2表格左下角位置，与ID垂直对齐，减小指示灯大小
@@ -243,7 +291,13 @@ void DroneStatusWidget::drawStatusLed(QPainter &painter, bool isOnline, const QR
     }
 }
 
-//绘制坐标
+/*
+@brief 绘制坐标
+@param painter 画笔
+@param drone 无人机信息
+@param rect 矩形
+@note 绘制坐标
+*/
 void DroneStatusWidget::drawPosition(QPainter &painter, const DroneStatusInfo &drone, const QRect &rect)
 {
     painter.setFont(m_posFont);
@@ -266,14 +320,21 @@ void DroneStatusWidget::drawPosition(QPainter &painter, const DroneStatusInfo &d
     painter.drawText(posRect, Qt::AlignLeft | Qt::AlignVCenter, posText);
 }
 
-//获取无人机矩形区域
+/*
+@brief 获取无人机矩形区域
+@param index 索引
+@note 获取无人机矩形区域
+*/
 QRect DroneStatusWidget::getDroneRect(int index) const
 {
     int y = m_margin + index * (m_itemHeight + m_spacing);
     return QRect(0, y, width(), m_itemHeight);
 }
 
-//计算布局
+/*
+@brief 计算布局
+@note 计算布局
+*/
 void DroneStatusWidget::calculateLayout()
 {
     // 根据控件大小调整布局参数

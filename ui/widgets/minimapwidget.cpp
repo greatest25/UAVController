@@ -54,9 +54,15 @@ MinimapWidget::MinimapWidget(QWidget *parent)
     m_centerOffset = QPointF(0, 0);
 }
 
-//更新无人机信息
-//droneId:无人机ID，pos:无人机位置，team:无人机队伍，hp:无人机血量，
-//online:无人机是否在线，heading:无人机方向
+/*
+@brief 更新无人机信息
+@param droneId 无人机ID
+@param pos 无人机位置
+@param team 无人机队伍
+@param hp 无人机血量
+@param online 无人机是否在线
+@param heading 无人机方向
+*/
 void MinimapWidget::updateDroneInfo(const QString &droneId, const QPoint &pos, const QString &team, int hp, bool online, double heading)
 {
     DroneInfo info;
@@ -257,7 +263,11 @@ void MinimapWidget::drawDrones(QPainter &painter)
     }
 }
 
-//将世界坐标转换为窗口坐标
+/*
+@brief 将世界坐标转换为窗口坐标
+@param worldPos 世界坐标
+@note 将世界坐标转换为窗口坐标，世界坐标为无人机坐标，窗口坐标为无人机在窗口中的位置
+*/
 QPoint MinimapWidget::mapToWidget(const QPoint &worldPos) const
 {
     // 计算地图矩形区域
@@ -286,7 +296,11 @@ QPoint MinimapWidget::mapToWidget(const QPoint &worldPos) const
     return QPoint(qRound(widgetCenter.x() + offsetX), qRound(widgetCenter.y() + offsetY));
 }
 
-//将窗口坐标转换为世界坐标
+/*
+@brief 将窗口坐标转换为世界坐标
+@param widgetPos 窗口坐标
+@note 将窗口坐标转换为世界坐标，窗口坐标为无人机在窗口中的位置，世界坐标为无人机坐标
+*/
 QPoint MinimapWidget::widgetToMap(const QPoint &widgetPos) const
 {
     QRectF mapRect = rect().adjusted(m_margin, m_margin, -m_margin, -m_margin);
@@ -317,7 +331,11 @@ QPoint MinimapWidget::widgetToMap(const QPoint &widgetPos) const
     return QPoint(worldX, worldY);
 }
 
-//获取点击的无人机
+/*
+@brief 获取点击的无人机
+@param widgetPos 窗口坐标
+@note 获取点击的无人机
+*/
 QString MinimapWidget::getDroneAtPosition(const QPoint &widgetPos) const
 {
     // 计算点击范围
@@ -337,7 +355,15 @@ QString MinimapWidget::getDroneAtPosition(const QPoint &widgetPos) const
     return QString();
 }
 
-// 障碍物相关方法实现
+/*
+@brief 添加障碍物
+@param id 障碍物ID
+@param x 障碍物x坐标
+@param y 障碍物y坐标
+@param radius 障碍物半径
+@param type 障碍物类型
+@note 添加障碍物，障碍物类型为山体、雷达、雷云
+*/
 void MinimapWidget::addObstacle(const QString &id, double x, double y, double radius, ObstacleType type)
 {
     // 检查是否已存在相同ID的障碍物
@@ -402,8 +428,10 @@ void MinimapWidget::clearDynamicObstacles()
     }
 }
 
-//清除静态障碍物
-//静态障碍物：山体、雷达
+/*
+@brief 清除静态障碍物
+@note 清除静态障碍物，静态障碍物为山体、雷达
+*/
 void MinimapWidget::clearStaticObstacles()
 {
     QList<QString> keysToRemove;
@@ -424,7 +452,11 @@ void MinimapWidget::clearStaticObstacles()
     }
 }
 
-//清除过期障碍物
+/*
+@brief 清除过期障碍物
+@param timeoutMs 过期时间
+@note 清除过期障碍物，过期时间为timeoutMs毫秒
+*/
 void MinimapWidget::clearStaleObstacles(int timeoutMs)
 {
     QDateTime currentTime = QDateTime::currentDateTime();
@@ -450,7 +482,10 @@ void MinimapWidget::clearStaleObstacles(int timeoutMs)
     }
 }
 
-//绘制障碍物
+/*
+@brief 绘制障碍物
+@param painter 画笔
+*/
 void MinimapWidget::drawObstacles(QPainter &painter)
 {
     QRect mapRect = rect().adjusted(m_margin, m_margin, -m_margin, -m_margin);
@@ -495,7 +530,13 @@ void MinimapWidget::drawObstacles(QPainter &painter)
     }
 }
 
-//绘制山体障碍物
+/*
+@brief 绘制山体障碍物
+@param painter 画笔
+@param pos 障碍物位置
+@param radius 障碍物半径
+@note 绘制山体障碍物
+*/
 void MinimapWidget::drawMountainObstacle(QPainter &painter, const QPoint &pos, int radius)
 {
     // 山体障碍物：绘制三角形图标
@@ -522,7 +563,13 @@ void MinimapWidget::drawMountainObstacle(QPainter &painter, const QPoint &pos, i
     painter.drawText(pos.x() - 10, pos.y() + radius + 12, "山体");
 }
 
-//绘制雷达障碍物
+/*
+@brief 绘制雷达障碍物
+@param painter 画笔
+@param pos 障碍物位置
+@param radius 障碍物半径
+@note 绘制雷达障碍物
+*/
 void MinimapWidget::drawRadarObstacle(QPainter &painter, const QPoint &pos, int radius)
 {
     // 雷达站障碍物：绘制雷达扫描图标
@@ -552,7 +599,13 @@ void MinimapWidget::drawRadarObstacle(QPainter &painter, const QPoint &pos, int 
     painter.drawText(pos.x() - 15, pos.y() + radius + 12, "雷达站");
 }
 
-//绘制雷云障碍物
+/*
+@brief 绘制雷云障碍物
+@param painter 画笔
+@param pos 障碍物位置
+@param radius 障碍物半径
+@note 绘制雷云障碍物
+*/
 void MinimapWidget::drawCloudObstacle(QPainter &painter, const QPoint &pos, int radius)
 {
     // 雷云障碍物：绘制云朵和闪电图标，带闪烁效果
